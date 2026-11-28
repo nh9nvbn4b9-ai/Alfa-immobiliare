@@ -71,9 +71,7 @@ body.scrolled .nav{color:var(--ink);background:rgba(241,237,230,.92);-webkit-bac
 .floor{left:1170px;width:860px;filter:brightness(calc(1 - var(--dim)));transform-origin:50% 100%}
 .lit{left:1130px;top:1070px;width:941px;height:210px;opacity:0;transform:translateZ(1px)}
 .plane{transform-origin:50% 0;opacity:0}
-.plane img{width:100%;height:100%;max-width:none;display:block}
-.tour{z-index:5;opacity:0;pointer-events:none}
-.tour video{position:absolute;transform-origin:50% 50%;object-fit:fill;max-width:none}
+.plane img,.plane video{width:100%;height:100%;max-width:none;display:block;object-fit:fill}
 .still{z-index:9;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
 .shade{z-index:10;pointer-events:none;opacity:0;background:linear-gradient(0deg,rgba(18,13,22,.88) 0%,rgba(18,13,22,.55) 40%,rgba(18,13,22,0) 72%),linear-gradient(180deg,rgba(18,13,22,.45) 0%,rgba(18,13,22,0) 22%)}
 @media (max-width:640px){.shade{background:linear-gradient(0deg,rgba(18,13,22,.92) 0%,rgba(18,13,22,.7) 45%,rgba(18,13,22,0) 85%),linear-gradient(180deg,rgba(18,13,22,.45) 0%,rgba(18,13,22,0) 22%)}}
@@ -214,11 +212,9 @@ footer nav a:hover{color:#fff}
     <img class="floor" src="assets/piano-5.webp" alt="" style="top:1010px;height:107px">
     <img class="lit" id="lit" src="assets/piano-acceso.webp" alt="">
     <div class="plane" id="plane"><img src="assets/planimetria-modello.webp" alt=""></div>
+    <div class="plane" id="vplane"><video id="video" src="assets/tour.mp4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
   </div>
 
-  <div class="layer tour" id="tour">
-    <video id="video" src="assets/tour.mp4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
-  </div>
   <img class="layer still" id="still" src="assets/finale.jpg" alt="Soggiorno con vetrata sulla città">
   <div class="layer shade" id="shade"></div>
 
@@ -346,7 +342,7 @@ footer nav a:hover{color:#fff}
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const stage = $('#top'), scene = $('#scene'), pre = $('#pre'), sky = $('#sky'), band = $('#band'), base = $('#base'),
-        lit = $('#lit'), plane = $('#plane'), paper = $('#paper'), tour = $('#tour'), video = $('#video'),
+        lit = $('#lit'), plane = $('#plane'), vplane = $('#vplane'), paper = $('#paper'), video = $('#video'),
         still = $('#still'), shade = $('#shade'), skipBtn = $('#skip'), replayBtn = $('#replay'),
         html = document.documentElement, body = document.body;
   const floors = $$('.floor'), heroR = $$('#heroCopy .r');
@@ -364,7 +360,10 @@ footer nav a:hover{color:#fff}
   const smoother = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-  Object.assign(plane.style, { left: PCX - PW / 2 + 'px', top: FLOOR_Y + 'px', width: PW + 'px', height: PH + 'px', transform: `translateZ(${-PH}px) rotateX(90deg)` });
+  // the plan and the video lie in the same spot; the video sits 1px above so it can take over without a cut
+  const planeBox = { left: PCX - PW / 2 + 'px', top: FLOOR_Y + 'px', width: PW + 'px', height: PH + 'px' };
+  Object.assign(plane.style, planeBox, { transform: `translateZ(${-PH}px) rotateX(90deg)` });
+  Object.assign(vplane.style, planeBox, { transform: `translateZ(${-PH}px) rotateX(90deg) translateZ(1px)` });
 
   /* ---------- camera ---------- */
   function size() { return { vw: stage.clientWidth, vh: stage.clientHeight }; }
@@ -382,10 +381,11 @@ footer nav a:hover{color:#fff}
     const s = Math.min(vw / r.w, vh / r.h);
     return { s, tx: vw / 2 - (r.x + r.w / 2) * s, ty: vh / 2 - (r.y + r.h / 2) * s };
   }
+  // seen from above, the plan always fills the screen height
   function planRect() {
     const { vw, vh } = size();
-    const s = Math.min(vw / VID.w, vh / VID.h), w = VID.w * s, h = VID.h * s;
-    return { s, w, h, left: (vw - w) / 2, top: (vh - h) / 2 };
+    const s = vh / VID.h, w = VID.w * s, h = vh;
+    return { s, w, h, left: (vw - w) / 2, top: 0 };
   }
   // straight dolly between two framings: zoom about their common fixed point
   function mix(A, B, u) {
@@ -395,7 +395,7 @@ footer nav a:hover{color:#fff}
     return { s: A.s * m, tx: qx + m * (A.tx - qx), ty: qy + m * (A.ty - qy) };
   }
   // one continuous move: the approach and the rise overlap, so the camera never stops in between
-  const G = { g: 0 }, V = { k: 1 };
+  const G = { g: 0 }, V = { k: 1, post: 1 };
   function camAt(g) {
     const F = mix(wide(), focus(), smoother(g / .58));
     const u = smoother((g - .42) / .58);
@@ -407,14 +407,18 @@ footer nav a:hover{color:#fff}
   }
   function render() {
     const c = camAt(G.g);
+    if (V.post !== 1) {
+      // keep descending into the video until it covers the screen
+      const { vw, vh } = size(), P = V.post;
+      c.tx = vw / 2 - (vw / 2 - c.tx) * P; c.ty = vh / 2 - (vh / 2 - c.ty) * P; c.s *= P; c.tz *= P;
+    }
     scene.style.transform =
       `translate3d(${c.tx}px,${c.ty}px,${c.tz}px) scale3d(${c.s},${c.s},${c.s}) ` +
       `translate3d(${PIVOT.x}px,${PIVOT.y}px,${PIVOT.z}px) rotateX(${c.phi}deg) translate3d(${-PIVOT.x}px,${-PIVOT.y}px,${-PIVOT.z}px)`;
   }
   function layout() {
     const { vw, vh } = size(), r = planRect();
-    Object.assign(video.style, { left: r.left + 'px', top: r.top + 'px', width: r.w + 'px', height: r.h + 'px' });
-    V.k = Math.max(vw / VID.w, vh / VID.h) / r.s;
+    V.k = Math.max(1, Math.max(vw / VID.w, vh / VID.h) / r.s);
     stage.style.perspective = Math.round(Math.max(vw, vh) * 1.25) + 'px';
   }
 
@@ -425,9 +429,9 @@ footer nav a:hover{color:#fff}
     run++;
     cancelAnimationFrame(raf);
     if (tl) tl.kill();
-    heroShown = false; phase = 'intro'; G.g = 0;
+    heroShown = false; phase = 'intro'; G.g = 0; V.post = 1;
     if (hasG()) {
-      gsap.killTweensOf([G, scene, sky, band, base, lit, plane, floors, paper, tour, shade, still, heroR, replayBtn]);
+      gsap.killTweensOf([G, scene, sky, band, base, lit, plane, vplane, floors, paper, shade, still, heroR, replayBtn]);
       gsap.set(floors, { clearProps: 'transform,opacity' });
       gsap.set(floors, { z: .5 });
     }
@@ -435,8 +439,8 @@ footer nav a:hover{color:#fff}
     scene.style.visibility = 'visible';
     [sky, band, base].forEach(el => el.style.opacity = 1);
     lit.style.opacity = 0; lit.style.clipPath = 'inset(0% 50% 0% 50%)';
-    plane.style.opacity = 0; paper.style.opacity = 0;
-    tour.style.opacity = 0; video.pause(); video.style.transform = 'scale(1)';
+    plane.style.opacity = 0; vplane.style.opacity = 0; paper.style.opacity = 0;
+    video.pause();
     try { if (video.currentTime) video.currentTime = 0; } catch (e) {}
     still.style.opacity = 0; shade.style.opacity = 0; heroR.forEach(el => el.style.opacity = 0);
     replayBtn.style.opacity = 0; replayBtn.classList.remove('on');
@@ -471,34 +475,39 @@ footer nav a:hover{color:#fff}
       .to(scene, { '--dim': 0, duration: 1.2, ease: 'power1.inOut' }, 3.1)
       .to(paper, { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 3.25)
       .to(base, { opacity: 0, duration: 1.1, ease: 'power1.inOut' }, 3.8)
-      .call(startVideo, null, 6.2);
+      // on white, the video (whose first frame is this plan) takes the plan's place, then starts while the camera is still rising
+      .call(showVideoPlane, null, 4.85)
+      .call(startVideo, null, 5.4);
   }
 
   /* ---------- down into the apartment ---------- */
+  function showVideoPlane() {
+    const id = run;
+    const swap = () => {
+      if (id !== run || phase === 'done') return;
+      gsap.to(vplane, { opacity: 1, duration: .45, ease: 'none', onComplete: () => { if (id === run) plane.style.opacity = 0; } });
+    };
+    if (video.readyState >= 2) swap(); else video.addEventListener('loadeddata', swap, { once: true });
+  }
   function startVideo() {
     phase = 'video';
     const id = run;
     let started = false;
     const live = () => phase === 'video' && id === run;
-    const reveal = () => {
-      if (started || !live()) return; started = true;
-      requestAnimationFrame(() => { if (live()) scene.style.visibility = 'hidden'; });
-      tick();
-    };
+    const go = () => { if (started || !live()) return; started = true; tick(); };
     try { if (video.currentTime > .01) video.currentTime = 0; } catch (e) {}
-    video.playbackRate = 1.15;
-    tour.style.opacity = 1;            // frame 0 of the video is the plan the camera just settled on
-    video.addEventListener('playing', () => setTimeout(reveal, 60), { once: true });
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => reveal());
+    video.playbackRate = 1.25;
+    video.addEventListener('playing', go, { once: true });
     let p;
     try { p = video.play(); } catch (e) {}
     if (p && p.catch) p.catch(() => { if (live() && !started) finish(true); });
-    if (!video.paused && video.readyState >= 3) setTimeout(reveal, 60);
+    if (!video.paused && video.readyState >= 3) go();
     setTimeout(() => { if (!started && live()) finish(true); }, 7000);
   }
   function tick() {
     const t = video.currentTime;
-    video.style.transform = `scale(${1 + (V.k - 1) * ease(clamp((t - .15) / 3.95))})`;
+    V.post = 1 + (V.k - 1) * ease(clamp((t - .6) / 3.6));
+    render();
     if (t > 8.45 && !heroShown) showHero();
     if (!video.ended && phase === 'video') raf = requestAnimationFrame(tick);
   }
@@ -507,7 +516,7 @@ footer nav a:hover{color:#fff}
   function showHero(instant) {
     if (heroShown) return; heroShown = true;
     phase = 'done';
-    video.style.transform = `scale(${V.k})`;
+    V.post = V.k; render();
     skipBtn.hidden = true;
     html.classList.remove('intro');
     html.classList.remove('lock');
@@ -545,7 +554,7 @@ footer nav a:hover{color:#fff}
   replayBtn.addEventListener('click', replay);
   $('#replay2').addEventListener('click', replay);
   addEventListener('keydown', e => { if (e.key === 'Escape' && phase !== 'done') finish(); });
-  addEventListener('resize', () => { layout(); render(); if (phase === 'done') video.style.transform = `scale(${V.k})`; });
+  addEventListener('resize', () => { layout(); if (phase === 'done') V.post = V.k; render(); });
   new IntersectionObserver(([en]) => body.classList.toggle('scrolled', en.intersectionRatio < .12),
     { threshold: [0, .12, .2] }).observe(stage);
 
