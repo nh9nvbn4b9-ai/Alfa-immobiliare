@@ -4,338 +4,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alfa Immobiliare</title>
 <meta name="theme-color" content="#1b1622">
-<link rel="preload" as="image" href="assets/palazzo-spento.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="assets/palazzo.jpg">
-<link rel="preload" as="image" href="assets/piano.webp">
 <style>
-/* Home: one continuous shot. The building lights up, the camera closes in on one floor,
-   the floor opens and tilts up into its view from above, which is the first frame of the tour video. */
+/* Home: one continuous film, full screen. The photo lights up, the camera closes in on a floor,
+   the floor opens into its view from above and the tour carries on. No text. */
 :root{
-  --night:#1b1622;   /* dusk, before the lights */
-  --paper:#fbfbfb;   /* background of the floor model, same value as the video */
-  color-scheme:light;
+  --night:#1b1622;   /* dusk, behind the first frame */
+  --ink:#ffffff;
+  --veil:rgba(27,22,34,.34);
+  color-scheme:dark;
 }
 html,body{margin:0;height:100%;overflow:hidden;background:var(--night)}
-.stage{position:fixed;inset:0;overflow:hidden;background:var(--night);-webkit-user-select:none;user-select:none}
-.abs{position:absolute;left:0;top:0}
-img,video{display:block;max-width:none;-webkit-user-drag:none}
-
-/* the photo lives in its own 941×1672 space; the camera moves this space */
-.world{width:941px;height:1672px;transform-origin:0 0;will-change:transform;--sw:-12%;--dim:0}
-.world img,.world .fill,.base img,.base .fill{position:absolute;left:0;top:0;width:941px;height:1672px}
-
-.sides .fill{background:#0e0a12}
-.sides .vig{position:absolute;top:0;height:1672px;width:905px;pointer-events:none}
-.core{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%)}
-/* lights come on from the street up */
-.on{-webkit-mask-image:linear-gradient(0deg,#000 calc(var(--sw) - 9%),transparent calc(var(--sw) + 9%));mask-image:linear-gradient(0deg,#000 calc(var(--sw) - 9%),transparent calc(var(--sw) + 9%))}
-.fill.dim{background:#120d18;opacity:var(--dim)}
-
-/* the building, cut at the chosen floor: the part above, the floor itself, the part below */
-.grp{position:absolute;left:0;top:0;width:941px;height:1672px;will-change:transform}
-.up{clip-path:polygon(122px 30px,822px 30px,822px 668px,122px 668px)}
-.band{clip-path:polygon(122px 668px,822px 668px,822px 781px,122px 781px);transform-origin:472px 781px}
-.down{clip-path:polygon(122px 780px,822px 780px,822px 1420px,122px 1420px)}
-.base{width:941px;height:1672px;transform-origin:0 0;will-change:transform;--sw:-12%;--dim:0}
-.glow{position:absolute;left:128px;top:600px;width:688px;height:250px;opacity:0;mix-blend-mode:screen;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,206,140,.75),rgba(255,190,120,.3) 50%,rgba(255,190,120,0) 100%)}
-
-/* the floor's own light, which becomes the white of the plan */
-.light{position:absolute;inset:0;pointer-events:none}
-.mwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.model{position:absolute;left:0;top:0;width:1170px;height:1180px;transform-origin:0 0;opacity:0;will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.vwrap{position:absolute;inset:0;opacity:0;pointer-events:none;background:var(--paper)}
-.vwrap video{position:absolute;left:0;top:0;transform-origin:50% 50%;object-fit:fill}
-
-.replay{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.45);background:rgba(27,22,34,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;
-  display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .8s ease}
-.replay.on{opacity:.8;pointer-events:auto}
-.replay:hover,.replay:focus-visible{opacity:1}
-.replay:focus-visible{outline:2px solid #e7b46d;outline-offset:3px}
+.stage{position:fixed;inset:0;background:var(--night) center/cover no-repeat}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:transparent}
+.btn{position:absolute;display:grid;place-items:center;border-radius:50%;color:var(--ink);background:var(--veil);
+  border:1px solid rgba(255,255,255,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .6s ease}
+.btn.on{opacity:.85;pointer-events:auto}
+.btn:hover,.btn:focus-visible{opacity:1}
+.btn:focus-visible{outline:2px solid #e7b46d;outline-offset:3px}
+.play{left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px}
+.play svg{width:26px;height:26px;margin-left:4px}
+.replay{right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:44px;height:44px}
 .replay svg{width:18px;height:18px}
 </style>
 
 <main class="stage" id="stage" aria-label="Alfa Immobiliare">
-  <!-- what is behind the building: sky, trees, street -->
-  <div class="world abs" id="world">
-    <div class="sides" id="sides">
-      <img class="side" src="assets/palazzo-lato.jpg" alt="" style="left:-905px">
-      <img class="side" src="assets/palazzo-lato.jpg" alt="" style="left:905px">
-      <div class="fill" id="sidesDim" style="left:-905px;width:2751px"></div>
-      <div class="vig" style="left:-905px;background:linear-gradient(90deg,var(--night) 0,rgba(27,22,34,.55) 60%,rgba(27,22,34,0) 100%)"></div>
-      <div class="vig" style="left:941px;background:linear-gradient(270deg,var(--night) 0,rgba(27,22,34,.55) 60%,rgba(27,22,34,0) 100%)"></div>
-    </div>
-    <div class="core">
-      <img src="assets/strada-spenta.jpg" alt="">
-      <img class="on" src="assets/strada.jpg" alt="">
-    </div>
-    <div class="fill dim"></div>
-  </div>
-
-  <!-- the floor's light, which becomes the white around the plan -->
-  <div class="light" id="light"></div>
-  <!-- the floor itself, seen from above -->
-  <div class="mwrap" id="mwrap"><img class="model" id="model" src="assets/piano.webp" alt=""></div>
-
-  <!-- the building: front of the chosen floor and everything below it, hinged on the floor's edge -->
-  <div class="base abs" id="base" aria-hidden="true">
-    <div class="grp down" id="down"><img src="assets/palazzo-spento.jpg" alt=""><img class="on" src="assets/palazzo.jpg" alt=""><div class="fill dim"></div></div>
-    <div class="grp band" id="band"><img src="assets/palazzo-spento.jpg" alt="Palazzo residenziale al tramonto"><img class="on" src="assets/palazzo.jpg" alt=""></div>
-  </div>
-  <!-- the floors above, which lift away -->
-  <div class="world abs" id="world2" aria-hidden="true">
-    <div class="grp up" id="up"><img src="assets/palazzo-spento.jpg" alt=""><img class="on" src="assets/palazzo.jpg" alt=""><div class="fill dim"></div></div>
-    <div class="glow" id="glow"></div>
-  </div>
-
-  <div class="vwrap" id="vwrap">
-    <video id="video" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true">
-      <source src="assets/tour.mp4" type="video/mp4">
-      <source src="assets/tour.webm" type="video/webm">
-    </video>
-  </div>
-
-  <button class="replay" id="replay" type="button" aria-label="Rivedi l'animazione"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 1.8v3.2h3.2"/></svg></button>
+  <video id="film" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Il palazzo si illumina e si apre sul piano"></video>
+  <button class="btn play" id="play" type="button" aria-label="Avvia"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+  <button class="btn replay" id="replay" type="button" aria-label="Rivedi"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 1.8v3.2h3.2"/></svg></button>
 </main>
 
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  const stage = $('stage'), world = $('world'), world2 = $('world2'), base = $('base'), up = $('up'), band = $('band'), glow = $('glow'), sidesDim = $('sidesDim'),
-        light = $('light'), mwrap = $('mwrap'), model = $('model'), vwrap = $('vwrap'), video = $('video'), replay = $('replay');
+  const stage = document.getElementById('stage'), film = document.getElementById('film'),
+        playBtn = document.getElementById('play'), replayBtn = document.getElementById('replay');
+  // one film per orientation, chosen once at load so playback never restarts
+  const land = innerWidth >= innerHeight;
+  const name = land ? 'home-orizzontale' : 'home-verticale';
+  const poster = `assets/${name}-poster.jpg`;
+  stage.style.backgroundImage = `url(${poster})`;
+  film.poster = poster;
+  film.src = `assets/${name}.mp4`;
 
-  /* ---------- geometry (pixels of the photo and of the video) ---------- */
-  const PH = 1672;
-  const B = { x0: 128, x1: 816, cx: 472 };            // facade of the building
-  const FL = { y0: 668, y1: 781 }, FY = (668 + 781) / 2; // the floor that opens
-  const VW = 1170, VH = 1180;                          // video frame
-  const MD = { cx: 581, cy: 647, w: 1096 };            // floor model inside the first video frame
-  const HY = 1180;                                     // the model tilts on the bottom edge of the frame
-  const RATE = 1.25;                                   // tour playback speed
-
-  /* ---------- timeline, in seconds ---------- */
-  const T = {
-    sweep: [.3, 2.3],     // lights on, street to roof
-    glow: [1.8, 2.9],     // the chosen floor glows warmer, the rest settles
-    cam: [1.0, 4.5],      // approach
-    push: [3.9, 6.2],     // the camera keeps moving in while the floor opens
-    lid: [3.7, 4.9],      // the floors above lift away
-    swing: [3.85, 4.6],   // the front of the floor folds down
-    model: [3.9, 6.2],    // camera rises: the floor tilts up into its view from above
-    light: [3.9, 5.8],    // the floor's light spreads
-    video: 6.2
-  };
-
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const span = (t, [a, b]) => clamp((t - a) / (b - a));
-  const smooth = x => x * x * (3 - 2 * x);
-  const smoother = x => x * x * x * (x * (x * 6 - 15) + 10);
-  const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const easeIn = x => x * x * x;
-
-  /* ---------- camera ---------- */
-  const view = () => ({ vw: stage.clientWidth, vh: stage.clientHeight });
-  function wide(vw, vh) {
-    const s = vw >= vh ? vh / 1540 : Math.max(vh / 1540, vw / 900);
-    let tx = vw / 2 - B.cx * s, ty = vh / 2 - 860 * s;
-    if (941 * s >= vw) tx = clamp(tx, vw - 941 * s, 0);
-    ty = clamp(ty, vh - PH * s, 0);
-    return { s, tx, ty };
+  const show = (btn, on) => btn.classList.toggle('on', on);
+  function start() {
+    show(playBtn, false); show(replayBtn, false);
+    let p;
+    try { p = film.play(); } catch (e) { show(playBtn, true); return; }
+    // autoplay refused (for example in low power mode): wait for a tap
+    if (p && p.catch) p.catch(() => show(playBtn, true));
   }
-  // the floor seen from above, exactly where the video's first frame will be
-  function plate(vw, vh, k0) {
-    const fit = Math.min(vw / VW, vh / VH);
-    const k = Math.max(fit, Math.min(k0 * 1.06, fit * 1.08));
-    return { k, left: vw / 2 - VW * k / 2, top: vh / 2 - VH * k / 2 };
-  }
-  function focus(vw, vh, W) {
-    // close on the floor: the facade fills most of the width (on phones it spills over a little)
-    const z = clamp(Math.min(vw * (vw >= vh ? .74 : 1.15) / (B.x1 - B.x0), vh * .9 / 330) / W.s, 1.35, 2.6);
-    const s = W.s * z;
-    return { s, tx: vw / 2 - B.cx * s, ty: vh / 2 - FY * s };
-  }
-  // straight dolly between two framings: zoom about their common fixed point
-  function mix(A, Bf, u) {
-    const k = Bf.s / A.s;
-    if (Math.abs(k - 1) < 1e-4) return { s: A.s, tx: lerp(A.tx, Bf.tx, u), ty: lerp(A.ty, Bf.ty, u) };
-    const qx = (Bf.tx - k * A.tx) / (1 - k), qy = (Bf.ty - k * A.ty) / (1 - k), m = Math.pow(k, u);
-    return { s: A.s * m, tx: qx + m * (A.tx - qx), ty: qy + m * (A.ty - qy) };
-  }
-  function camera(t, vw, vh) {
-    const W = wide(vw, vh), F = focus(vw, vh, W);
-    const c = mix(W, F, smoother(span(t, T.cam)));
-    const p = 1 + .06 * inOut(span(t, T.push));
-    const cx = vw / 2, cy = vh / 2;
-    return { s: c.s * p, tx: cx - (cx - c.tx) * p, ty: cy - (cy - c.ty) * p };
-  }
+  playBtn.addEventListener('click', start);
+  stage.addEventListener('click', e => { if ((e.target === stage || e.target === film) && film.paused && !film.ended) start(); });
+  replayBtn.addEventListener('click', () => { film.currentTime = 0; start(); });
+  film.addEventListener('ended', () => show(replayBtn, true));
+  film.addEventListener('playing', () => show(playBtn, false));
 
-  /* ---------- one frame of the shot, as a function of time ---------- */
-  const warm = [255, 243, 226], paper = [251, 251, 251];
-  let lastPlate = null;
-  function render(t) {
-    const { vw, vh } = view();
-    const c = camera(t, vw, vh);
-    const cam = (dy = 0) => `translate3d(${c.tx}px,${c.ty + dy}px,0) scale(${c.s})`;
-
-    // lights
-    const sp = inOut(span(t, T.sweep)), sw = lerp(-12, 112, sp);
-    const g = smooth(span(t, T.glow));
-    for (const w of [world, world2, base]) { w.style.setProperty('--sw', sw + '%'); w.style.setProperty('--dim', (.2 * g).toFixed(3)); }
-    sidesDim.style.opacity = (.55 * (1 - sp) + .2 * g).toFixed(3);
-
-    // camera rising above the floor: the floor tilts from edge-on to facing the camera, on its front edge
-    const fx = c.tx + B.cx * c.s, fy = c.ty + FL.y1 * c.s;      // front edge of the floor, on screen
-    const k0 = (B.x1 - B.x0) * c.s / MD.w;
-    const P = plate(vw, vh, (B.x1 - B.x0) * camera(T.video, vw, vh).s / MD.w);
-    lastPlate = P;
-    const mu = smoother(span(t, T.model));
-    const k = k0 * Math.pow(P.k / k0, mu);
-    const hx = lerp(fx, P.left + MD.cx * P.k, mu), hy = lerp(fy, P.top + HY * P.k, mu);
-    const th = 84 * (1 - mu), rad = th * Math.PI / 180;
-    mwrap.style.perspective = Math.round(Math.max(vw, vh) * 1.7) + 'px';
-    mwrap.style.perspectiveOrigin = `${vw / 2}px ${vh * .45}px`;
-    model.style.opacity = smooth(span(t, [T.model[0], T.model[0] + .3])).toFixed(3);
-    model.style.transform = `translate3d(${hx}px,${hy}px,0) scale(${k}) rotateX(${th}deg) translate3d(${-MD.cx}px,${-HY}px,0)`;
-
-    // the facade below hangs from the same edge and foreshortens as the camera looks down
-    const sx = k * MD.w / (B.x1 - B.x0), sy = sx * Math.sin(rad) / Math.sin(84 * Math.PI / 180);
-    base.style.transform = `translate3d(${hx}px,${hy}px,0) scale(${sx},${Math.max(sy, .0001)}) translate3d(${-B.cx}px,${-FL.y1}px,0)`;
-    base.style.opacity = (1 - smooth(span(mu, [.45, .8]))).toFixed(3);
-    const fold = easeIn(smooth(span(t, T.swing)));
-    band.style.transform = `perspective(700px) rotateX(${-88 * fold}deg)`;
-    band.style.opacity = (1 - smooth(span(t, [T.swing[0] + .2, T.swing[1]]))).toFixed(3);
-
-    // sky and street drift down as the camera rises
-    world.style.transform = cam((hy - fy) * .45);
-    // the floors above lift off
-    const lu = inOut(span(t, T.lid)), away = (vh / c.s) * 1.1 + 200;
-    world2.style.transform = cam();
-    up.style.transform = `translate3d(0,${-lu * away}px,0)`;
-    up.style.opacity = (1 - smooth(span(t, [T.lid[0] + .55, T.lid[1]]))).toFixed(3);
-    glow.style.opacity = (.8 * g * (1 - smooth(span(t, T.swing)))).toFixed(3);
-    world2.style.visibility = lu >= 1 ? 'hidden' : 'visible';
-
-    // the light: starts inside the open floor, spreads until it is the white around the plan
-    const li = span(t, T.light);
-    if (li <= 0) light.style.background = 'none';
-    else {
-      const e = inOut(li), d = Math.hypot(vw, vh);
-      const cy = lerp(fy - (FL.y1 - FL.y0) * c.s * .5, vh / 2, e), cx = lerp(fx, vw / 2, e);
-      const rx = lerp((B.x1 - B.x0) * c.s * .62, d * 1.3, e), ry = lerp((FL.y1 - FL.y0) * c.s * .9, d * 1.3, Math.pow(e, .75));
-      const col = warm.map((v, i) => Math.round(lerp(v, paper[i], smooth(span(t, [T.light[0] + .6, T.model[1] - .45])))));
-      const a = smooth(clamp(li * 4));
-      light.style.background = `radial-gradient(${rx}px ${ry}px at ${cx}px ${cy}px, rgba(${col},${a}) 0%, rgba(${col},${a}) 42%, rgba(${col},${(a * .55).toFixed(3)}) 68%, rgba(${col},0) 100%)`;
-    }
-  }
-
-  /* ---------- the tour video takes over from the model ---------- */
-  function placeVideo(vt) {
-    const { vw, vh } = view(), P = lastPlate || plate(vw, vh, 0);
-    const w = VW * P.k, h = VH * P.k;
-    // keeps diving in until the interiors cover the screen, before the frame's white edges could show
-    const cover = Math.max(vw / w, vh / h, 1);
-    const e = inOut(clamp((vt - .15) / 2.3));
-    Object.assign(video.style, { width: w + 'px', height: h + 'px', left: P.left + 'px', top: P.top + 'px' });
-    video.style.transform = `scale(${lerp(1, cover * 1.002, e)})`;
-  }
-
-  /* ---------- playback ---------- */
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frozen = new URLSearchParams(location.search).get('t');
-  let t0 = 0, raf = 0, run = 0, phase = 'idle';
-
-  function frame(now) {
-    const t = (now - t0) / 1000;
-    if (t < T.video) { render(t); raf = requestAnimationFrame(frame); return; }
-    render(T.video);
-    startVideo();
-  }
-
-  function startVideo() {
-    phase = 'video';
-    const id = run;
-    const live = () => id === run && phase === 'video';
-    try { if (video.currentTime > .01) video.currentTime = 0; } catch (e) {}
-    video.playbackRate = RATE;
-    placeVideo(0);
-    let shown = false;
-    const show = () => {
-      if (shown || !live()) return; shown = true;
-      vwrap.style.transition = 'opacity .35s linear';
-      vwrap.style.opacity = 1;
-      const tick = () => { if (!live()) return; placeVideo(video.currentTime); if (!video.ended) raf = requestAnimationFrame(tick); };
-      tick();
-    };
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => show());
-    const watch = () => { if (!live() || shown) return; if (video.currentTime > .02 && video.readyState >= 2) return show(); requestAnimationFrame(watch); };
-    let p; try { p = video.play(); } catch (e) {}
-    if (p && p.catch) p.catch(() => { if (live()) end(); });
-    watch();
-  }
-  video.addEventListener('ended', () => { if (phase === 'video') end(); });
-
-  function end() {
-    phase = 'done';
-    replay.classList.add('on');
-  }
-
-  function reset() {
-    run++;
-    cancelAnimationFrame(raf);
-    phase = 'intro';
-    video.pause();
-    try { video.currentTime = 0; } catch (e) {}
-    vwrap.style.transition = 'none'; vwrap.style.opacity = 0;
-    replay.classList.remove('on');
-    render(0);
-  }
-
-  function play() {
-    reset();
-    // Safari only buffers a video once asked to play: start it hidden, then park it on frame 0
-    const id = run;
-    try {
-      const p = video.play();
-      if (p && p.then) p.then(() => { if (id === run && phase !== 'video') { video.pause(); try { video.currentTime = 0; } catch (e) {} } }).catch(() => {});
-    } catch (e) {}
-    t0 = performance.now();
-    raf = requestAnimationFrame(frame);
-  }
-
-  replay.addEventListener('click', play);
-  addEventListener('resize', () => {
-    if (phase === 'intro') return;           // the next frame picks it up
-    render(T.video);
-    if (phase !== 'idle') placeVideo(video.currentTime);
-  });
-
-  // first paint: the building at dusk, lights off
-  render(0);
-
-  if (frozen !== null) {                    // ?t=3.2 freezes the shot at that second (for checking frames)
-    const t = parseFloat(frozen) || 0;
-    phase = 'still';
-    if (t < T.video) render(t);
-    else {
-      render(T.video);
-      video.playbackRate = RATE;
-      const vt = (t - T.video) * RATE;
-      const go = () => { placeVideo(vt); vwrap.style.opacity = 1; };
-      video.addEventListener('seeked', go, { once: true });
-      video.addEventListener('loadeddata', () => { video.currentTime = Math.max(vt, .001); }, { once: true });
-      if (video.readyState >= 2) video.currentTime = Math.max(vt, .001);
-      video.load();
-    }
-    return;
-  }
-  if (reduce) { render(0); for (const w of [world, world2, base]) w.style.setProperty('--sw', '112%'); return; }
-
-  const imgs = [...document.querySelectorAll('img')];
-  const ready = Promise.all(imgs.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
-  const canPlay = new Promise(r => { if (video.readyState >= 3) r(); video.addEventListener('canplay', r, { once: true }); });
-  Promise.race([Promise.all([ready, canPlay]), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(play, 250));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(playBtn, true); return; }
+  start();
 })();
 </script>
 </html>
