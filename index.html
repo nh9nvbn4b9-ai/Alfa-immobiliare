@@ -5,6 +5,9 @@
 <!--artifact-->
 <title>Alfa Immobiliare</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preload" as="image" href="assets/scena-anteprima.jpg">
+<link rel="preload" as="image" href="assets/scena-base.jpg">
+<link rel="preload" as="image" href="assets/scena-cielo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Instrument+Sans:wght@400..600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -40,7 +43,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 em{font-style:italic}
 
 /* ---------- NAV ---------- */
-.nav{position:fixed;inset:0 0 auto;z-index:50;padding-top:env(safe-area-inset-top, 0px);color:#fff;transition:color .6s ease, background-color .5s ease, box-shadow .5s ease}
+.nav{position:fixed;inset:0 0 auto;z-index:50;padding-top:env(safe-area-inset-top, 0px);color:#fff;transition:opacity .9s ease, visibility .9s, color .6s ease, background-color .5s ease, box-shadow .5s ease}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px;max-width:1440px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
 .logo{display:flex;align-items:baseline;gap:.55em;text-decoration:none}
 .logo b{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:1.65rem;line-height:1}
@@ -57,48 +60,28 @@ body.scrolled .nav{color:var(--ink);background:rgba(241,237,230,.92);-webkit-bac
 /* ---------- STAGE ---------- */
 .stage{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;perspective:1400px;perspective-origin:50% 50%;background:var(--night);color:#fff;isolation:isolate}
 .layer{position:absolute;inset:0}
-.backdrop{background:url(assets/facciata.jpg) center 45%/cover no-repeat;filter:blur(38px) brightness(.5) saturate(1.1);transform:scale(1.25)}
 .paper{z-index:1;background:var(--plan);opacity:0}
-/* the facade is cut into floors inside one 3D scene: floors above the chosen one lift away, the camera orbits up and looks down onto the plan */
-.scene{position:absolute;left:0;top:0;z-index:2;width:941px;height:1672px;transform-origin:0 0 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform;--dim:0}
-.slice{position:absolute;left:0;width:941px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform-origin:50% 100%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
-.slice.s-top{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%);mask-composite:intersect}
-.slice.s-base{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(0deg,transparent 0,#000 9%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(0deg,transparent 0,#000 9%);mask-composite:intersect}
-.slice img{position:absolute;left:0;width:941px;height:1672px;max-width:none}
-.slice .dim{position:absolute;inset:0;background:#120c18;opacity:var(--dim)}
-.lit{position:absolute;left:0;top:640px;width:941px;height:210px;max-width:none;opacity:0;transform:translateZ(1px);-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.plane{position:absolute;transform-origin:50% 0;opacity:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.plane img{width:100%;height:100%;max-width:none}
-.floor-tag{position:absolute;left:0;top:0;z-index:4;pointer-events:none;will-change:transform}
-.floor-tag .in{display:flex;flex-direction:column;align-items:center;translate:-50% -100%;opacity:0}
-.floor-tag .chip{background:rgba(22,17,28,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(231,180,109,.55);border-radius:999px;padding:8px 14px;display:flex;gap:12px;align-items:baseline;white-space:nowrap}
-.floor-tag .chip b{font:500 .7rem/1 var(--f-mono);letter-spacing:.16em;color:var(--amber)}
-.floor-tag .chip span{font-size:.86rem}
-.floor-tag .stem{width:1px;height:34px;background:linear-gradient(var(--amber),rgba(231,180,109,0))}
-.plan-wrap{z-index:6;perspective:1500px;perspective-origin:50% 35%;pointer-events:none}
-.plan-box{position:absolute;transform-origin:50% 62%;opacity:0;will-change:transform,opacity}
-.plan-box img{width:100%;height:100%}
-.pin{position:absolute;width:max-content;display:flex;align-items:center;gap:8px;translate:-7px -50%;opacity:0;color:var(--ink)}
-.pin i{width:14px;height:14px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 5px rgba(231,180,109,.28),0 2px 8px rgba(80,50,10,.35);flex:none}
-.pin span{background:rgba(255,255,255,.92);border:1px solid rgba(31,26,35,.1);border-radius:6px;padding:5px 9px;font-size:.78rem;white-space:nowrap;box-shadow:0 6px 18px rgba(40,30,20,.12)}
-@media (max-width:640px){.pin.flip{flex-direction:row-reverse;translate:calc(-100% + 7px) -50%}}
-.pin span b{font-family:var(--f-mono);font-weight:500;color:var(--bronze);margin-left:6px}
-.plan-cap{position:absolute;z-index:7;left:max(24px, env(safe-area-inset-left, 0px));right:max(24px, env(safe-area-inset-right, 0px));bottom:calc(84px + env(safe-area-inset-bottom, 0px));display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:var(--ink);opacity:0;pointer-events:none}
-.plan-cap h3{font-size:clamp(1.4rem,2.6vw,2.2rem)}
-.plan-cap .eyebrow{color:var(--bronze);margin-bottom:6px}
-.plan-cap .sq{font:400 clamp(1.4rem,2.6vw,2.2rem)/1 var(--f-mono)}
+/* the establishing shot is one 3D scene: the photo cut into layers; the floors above the chosen one lift away and the camera rises to look down onto the plan */
+.scene{position:absolute;left:0;top:0;z-index:2;width:3200px;height:2500px;transform-origin:0 0 0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;--dim:0}
+.scene > *{position:absolute;left:0;max-width:none;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pre{top:0;width:3200px;height:2500px;transform:translateZ(-2px)}
+.lyr{width:3200px;overflow:hidden}
+.lyr img{display:block;width:3200px;height:100%;max-width:none}
+.lyr .dim{position:absolute;inset:0;background:#120c18;opacity:var(--dim)}
+.floor{left:1170px;width:860px;filter:brightness(calc(1 - var(--dim)));transform-origin:50% 100%}
+.lit{left:1130px;top:1070px;width:941px;height:210px;opacity:0;transform:translateZ(1px)}
+.plane{transform-origin:50% 0;opacity:0}
+.plane img{width:100%;height:100%;max-width:none;display:block}
 .tour{z-index:5;opacity:0;pointer-events:none}
-.tour video{position:absolute;transform-origin:50% 50%;will-change:transform;object-fit:fill;max-width:none}
+.tour video{position:absolute;transform-origin:50% 50%;object-fit:fill;max-width:none}
 .still{z-index:9;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
 .shade{z-index:10;pointer-events:none;opacity:0;background:linear-gradient(0deg,rgba(18,13,22,.88) 0%,rgba(18,13,22,.55) 40%,rgba(18,13,22,0) 72%),linear-gradient(180deg,rgba(18,13,22,.45) 0%,rgba(18,13,22,0) 22%)}
 @media (max-width:640px){.shade{background:linear-gradient(0deg,rgba(18,13,22,.92) 0%,rgba(18,13,22,.7) 45%,rgba(18,13,22,0) 85%),linear-gradient(180deg,rgba(18,13,22,.45) 0%,rgba(18,13,22,0) 22%)}}
-.intro-shade{z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(18,13,22,.7) 0%,rgba(18,13,22,.25) 38%,rgba(18,13,22,0) 55%),linear-gradient(0deg,rgba(18,13,22,.55) 0%,rgba(18,13,22,0) 35%)}
-
-.intro-copy{position:absolute;z-index:4;left:max(24px, env(safe-area-inset-left, 0px));bottom:calc(120px + env(safe-area-inset-bottom, 0px));max-width:min(520px,calc(100% - 48px))}
-.intro-copy .eyebrow{color:var(--amber);margin-bottom:18px}
-.intro-copy h1{font-size:clamp(2.6rem,5.4vw,5rem);line-height:1}
-.intro-copy p{margin:18px 0 0;max-width:36ch;color:rgba(255,255,255,.78)}
-@media (min-width:1000px) and (min-aspect-ratio:5/4){.intro-copy{left:max(56px, env(safe-area-inset-left, 0px));bottom:auto;top:50%;translate:0 -42%}}
+.skip{position:absolute;z-index:13;right:max(20px, env(safe-area-inset-right, 0px));bottom:calc(20px + env(safe-area-inset-bottom, 0px));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(22,17,28,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:.7;transition:opacity .3s}
+.skip:hover,.skip:focus-visible{opacity:1}
+.skip[hidden]{display:none}
+.skip svg{width:18px;height:18px}
+html.intro .nav{opacity:0;visibility:hidden}
 
 .hero-copy{position:absolute;z-index:11;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom, 0px));pointer-events:none}
 .hero-copy .wrap{max-width:1440px;padding-left:max(24px, env(safe-area-inset-left, 0px));padding-right:max(24px, env(safe-area-inset-right, 0px));display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
@@ -119,14 +102,6 @@ body.scrolled .nav{color:var(--ink);background:rgba(241,237,230,.92);-webkit-bac
 .replay.on{pointer-events:auto}
 .replay svg{width:14px;height:14px}
 
-.progress{position:absolute;z-index:12;left:50%;bottom:calc(28px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);display:flex;gap:22px;align-items:center;font:500 .66rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);transition:color .6s,opacity .6s;white-space:nowrap}
-.progress span{display:flex;flex-direction:column;gap:9px;align-items:flex-start;transition:color .5s}
-.progress span::after{content:"";display:block;width:64px;height:1px;background:currentColor;opacity:.35}
-.progress span.on{color:#fff}
-body.on-light .progress{color:rgba(31,26,35,.45)}
-body.on-light .progress span.on{color:var(--ink)}
-.progress span.on::after{opacity:1}
-.progress.hide{opacity:0}
 
 /* ---------- SECTIONS ---------- */
 section.block{padding-block:clamp(72px,10vw,140px)}
@@ -214,6 +189,7 @@ footer nav a:hover{color:#fff}
 @media (prefers-reduced-motion:reduce){.card img{transition:none}}
 </style>
 
+<script>document.documentElement.classList.add('intro')</script>
 <header class="nav" id="nav">
   <div class="nav-in">
     <a class="logo" href="#top" aria-label="Alfa Immobiliare, torna all'inizio"><b>Alfa</b><span>IMMOBILIARE</span></a>
@@ -223,46 +199,21 @@ footer nav a:hover{color:#fff}
       <li><a href="#metodo">Metodo</a></li>
       <li><a href="#valutazione">Vendere casa</a></li>
     </ul></nav>
-    <button class="nav-btn" id="skip" type="button">Salta intro</button>
   </div>
 </header>
 
 <section class="stage" id="top" aria-label="Tour di Residenza Aurora">
-  <div class="layer backdrop" id="backdrop"></div>
   <div class="layer paper" id="paper"></div>
   <div class="scene" id="scene">
-    <div class="slice s-top lift" style="top:0;height:476px"><img src="assets/facciata.jpg" alt="Residenza Aurora al tramonto, facciata in travertino con balconi illuminati" fetchpriority="high" style="top:0"><div class="dim"></div></div>
-    <div class="slice lift" style="top:475px;height:106px"><img src="assets/facciata.jpg" alt="" style="top:-475px"><div class="dim"></div></div>
-    <div class="slice lift" style="top:580px;height:107px"><img src="assets/facciata.jpg" alt="" style="top:-580px"><div class="dim"></div></div>
-    <div class="slice" id="band" style="top:686px;height:115px"><img src="assets/facciata.jpg" alt="" style="top:-686px"><div class="dim"></div></div>
-    <div class="slice s-base" id="base" style="top:800px;height:872px"><img src="assets/facciata.jpg" alt="" style="top:-800px"><div class="dim"></div></div>
+    <img class="pre" id="pre" src="assets/scena-anteprima.jpg" alt="" fetchpriority="high">
+    <div class="lyr" id="sky" style="top:0;height:1117px"><img src="assets/scena-cielo.jpg" alt="Residenza Aurora al tramonto, tra due palazzi gemelli" fetchpriority="high"><div class="dim"></div></div>
+    <div class="lyr" id="band" style="top:1116px;height:116px"><img src="assets/scena-piano.jpg" alt=""><div class="dim"></div></div>
+    <div class="lyr" id="base" style="top:1230px;height:1270px"><img src="assets/scena-base.jpg" alt="" fetchpriority="high"><div class="dim"></div></div>
+    <img class="floor" src="assets/piano-7.webp" alt="" style="top:782px;height:124px">
+    <img class="floor" src="assets/piano-6.webp" alt="" style="top:905px;height:106px">
+    <img class="floor" src="assets/piano-5.webp" alt="" style="top:1010px;height:107px">
     <img class="lit" id="lit" src="assets/piano-acceso.webp" alt="">
     <div class="plane" id="plane"><img src="assets/planimetria-modello.webp" alt=""></div>
-  </div>
-  <div class="layer intro-shade" id="introShade"></div>
-  <div class="floor-tag" id="floorTag"><div class="in" id="floorTagIn">
-    <div class="chip"><b>PIANO 4</b><span>Trilocale con terrazza · 118 m²</span></div>
-    <div class="stem"></div>
-  </div></div>
-
-  <div class="intro-copy" id="introCopy">
-    <div class="eyebrow ir">Residenza Aurora · nuova costruzione</div>
-    <h1 class="ir">Scegli il piano.<br><em>Poi entra.</em></h1>
-    <p class="ir">Dalla facciata alla planimetria, fino alla luce del soggiorno: ti mostriamo ogni casa come la vivrai.</p>
-  </div>
-
-  <div class="layer plan-wrap" id="planWrap">
-    <div class="plan-box" id="planBox">
-      <img src="assets/planimetria.webp" alt="Planimetria 3D del trilocale al piano 4">
-      <div class="pin" style="left:20.4%;top:42.6%"><i></i><span>Camera padronale<b>16 m²</b></span></div>
-      <div class="pin flip" style="left:61.5%;top:53.6%"><i></i><span>Soggiorno<b>34 m²</b></span></div>
-      <div class="pin flip" style="left:76.8%;top:41.8%"><i></i><span>Cucina<b>12 m²</b></span></div>
-      <div class="pin" style="left:42.2%;top:79.8%"><i></i><span>Terrazza<b>24 m²</b></span></div>
-    </div>
-  </div>
-  <div class="plan-cap" id="planCap">
-    <div><div class="eyebrow">Planimetria · Piano 4</div><h3>Trilocale con terrazza</h3></div>
-    <div class="sq">118 m²</div>
   </div>
 
   <div class="layer tour" id="tour">
@@ -289,11 +240,7 @@ footer nav a:hover{color:#fff}
     <span style="display:inline-flex;gap:8px;align-items:center"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 1.8v3.2h3.2"/></svg>Rivedi il tour</span>
   </button>
 
-  <div class="progress" id="progress" aria-hidden="true">
-    <span data-step="0" class="on">Facciata</span>
-    <span data-step="1">Planimetria</span>
-    <span data-step="2">Interni</span>
-  </div>
+  <button class="skip" id="skip" type="button" aria-label="Salta l'animazione"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4.5v11l7.5-5.5z"/><path d="M11 4.5v11l7.5-5.5z"/></svg></button>
 </section>
 
 <main>
@@ -395,51 +342,44 @@ footer nav a:hover{color:#fff}
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const stage = $('#top'), scene = $('#scene'), lit = $('#lit'), band = $('#band'), base = $('#base'), plane = $('#plane'),
-        backdrop = $('#backdrop'), paper = $('#paper'), tag = $('#floorTag'), tagIn = $('#floorTagIn'),
-        planBox = $('#planBox'), planWrap = $('#planWrap'), planCap = $('#planCap'), tour = $('#tour'), video = $('#video'),
-        still = $('#still'), shade = $('#shade'), introShade = $('#introShade'), introCopy = $('#introCopy'),
-        skipBtn = $('#skip'), replayBtn = $('#replay'), progress = $('#progress'), html = document.documentElement;
-  const lifts = $$('.slice.lift'), pins = $$('.pin'), heroR = $$('#heroCopy .r'), introR = $$('#introCopy .ir'), steps = $$('#progress span');
+  const stage = $('#top'), scene = $('#scene'), pre = $('#pre'), sky = $('#sky'), band = $('#band'), base = $('#base'),
+        lit = $('#lit'), plane = $('#plane'), paper = $('#paper'), tour = $('#tour'), video = $('#video'),
+        still = $('#still'), shade = $('#shade'), skipBtn = $('#skip'), replayBtn = $('#replay'),
+        html = document.documentElement, body = document.body;
+  const floors = $$('.floor'), heroR = $$('#heroCopy .r');
 
-  const IMG = { w: 941, h: 1672 };
+  // canvas of the extended photo, and where the original photo sits inside it
+  const W = 3200, H = 2500, OX = 1130, OY = 430;
   const VID = { w: 1170, h: 1180 };
-  // the floor plan lies flat inside the building, on the slab of floor 4 (y = 800 in the photo)
-  const FLOOR_Y = 800, PW = 720, PH = PW * VID.h / VID.w, PCX = 470;
+  // the floor plan lies flat inside the building, on the slab of floor 4
+  const FLOOR_Y = OY + 800, PW = 720, PH = PW * VID.h / VID.w, PCX = OX + 470;
   const PIVOT = { x: PCX, y: FLOOR_Y, z: -PH / 2 };
-  const RECT = {
-    wide:      { x: 0, y: 0, w: IMG.w, h: IMG.h },
-    focus:     { x: 40, y: 420, w: 860, h: 620 },
-    focusTall: { x: 170, y: 430, w: 600, h: 600 }
-  };
-  const FLOOR_TOP = { x: 470, y: 684 };
+  const FOCUS = { x: OX + 40, y: OY + 420, w: 860, h: 620 }, FOCUS_TALL = { x: OX + 170, y: OY + 430, w: 600, h: 600 };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
+  const smoother = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
   Object.assign(plane.style, { left: PCX - PW / 2 + 'px', top: FLOOR_Y + 'px', width: PW + 'px', height: PH + 'px', transform: `translateZ(${-PH}px) rotateX(90deg)` });
 
   /* ---------- camera ---------- */
   function size() { return { vw: stage.clientWidth, vh: stage.clientHeight }; }
-  function anchorX() { const { vw, vh } = size(); return vw / vh > 1.25 && vw >= 1000 ? .64 : .5; }
-  function cam(name) {
-    const { vw, vh } = size();
-    const cover = Math.max(vw / IMG.w, vh / IMG.h);
-    if (name === 'wide' || name === 'drift') {
-      // whole building, street and sky in frame
-      let s = Math.min(vw / IMG.w, vh / IMG.h) * .94;
-      const ax = anchorX(), px = vw * ax, py = vh / 2;
-      let tx = px - IMG.w / 2 * s, ty = py - IMG.h / 2 * s;
-      if (name === 'drift') { const k = 1.05; s *= k; tx = px - (px - tx) * k; ty = py - (py - ty) * k; }
-      return { s, tx, ty };
-    }
-    const r = vw / vh < .85 ? RECT.focusTall : RECT.focus;
-    const s = Math.max(Math.min(vw / r.w, vh / r.h), cover * .9);
+  function wide() {
+    // the whole street, filling the screen at any aspect ratio
+    const { vw, vh } = size(), a = vw / vh;
+    let wv, hv;
+    if (a >= 1) { hv = 1750; wv = hv * a; if (wv > W - 60) { wv = W - 60; hv = wv / a; } }
+    else { wv = 1120; hv = wv / a; if (hv > H - 40) { hv = H - 40; wv = hv * a; } }
+    const cx = clamp(OX + 470, wv / 2, W - wv / 2), cy = clamp(OY + 880, hv / 2, H - hv / 2), s = vw / wv;
+    return { s, tx: vw / 2 - cx * s, ty: vh / 2 - cy * s };
+  }
+  function focus() {
+    const { vw, vh } = size(), r = vw / vh < .85 ? FOCUS_TALL : FOCUS;
+    const s = Math.min(vw / r.w, vh / r.h);
     return { s, tx: vw / 2 - (r.x + r.w / 2) * s, ty: vh / 2 - (r.y + r.h / 2) * s };
   }
   function planRect() {
@@ -447,72 +387,61 @@ footer nav a:hover{color:#fff}
     const s = Math.min(vw / VID.w, vh / VID.h), w = VID.w * s, h = VID.h * s;
     return { s, w, h, left: (vw - w) / 2, top: (vh - h) / 2 };
   }
-  // straight dolly between two front framings: zoom about their common fixed point
+  // straight dolly between two framings: zoom about their common fixed point
   function mix(A, B, u) {
     const k = B.s / A.s;
     if (Math.abs(k - 1) < 1e-4) return { s: A.s, tx: lerp(A.tx, B.tx, u), ty: lerp(A.ty, B.ty, u) };
     const qx = (B.tx - k * A.tx) / (1 - k), qy = (B.ty - k * A.ty) / (1 - k), m = Math.pow(k, u);
     return { s: A.s * m, tx: qx + m * (A.tx - qx), ty: qy + m * (A.ty - qy) };
   }
-  const C = { p: 0 }, V = { k: 1 };
-  let current = { s: 1, tx: 0, ty: 0, phi: 0, tz: 0 };
-  function camAt(p) {
-    if (p < 2) {
-      const seg = p < 1 ? ['wide', 'drift'] : ['drift', 'focus'];
-      return Object.assign(mix(cam(seg[0]), cam(seg[1]), p < 1 ? p : p - 1), { phi: 0, tz: 0 });
-    }
-    // orbit: the camera rises over the open building until it looks straight down on the plan,
-    // ending exactly on the box where the video's first frame sits
-    const u = clamp(p - 2), A = cam('focus'), { vw, vh } = size();
-    const s1 = planRect().w / PW;
-    const s = A.s * Math.pow(s1 / A.s, u);
-    const P0x = A.tx + A.s * PIVOT.x, P0y = A.ty + A.s * PIVOT.y;
-    const Px = lerp(P0x, vw / 2, u), Py = lerp(P0y, vh / 2, u);
+  // one continuous move: the approach and the rise overlap, so the camera never stops in between
+  const G = { g: 0 }, V = { k: 1 };
+  function camAt(g) {
+    const F = mix(wide(), focus(), smoother(g / .58));
+    const u = smoother((g - .42) / .58);
+    if (u <= 0) return { ...F, phi: 0, tz: 0 };
+    const { vw, vh } = size(), s1 = planRect().w / PW;
+    const s = F.s * Math.pow(s1 / F.s, u);
+    const Px = lerp(F.tx + F.s * PIVOT.x, vw / 2, u), Py = lerp(F.ty + F.s * PIVOT.y, vh / 2, u);
     return { s, tx: Px - s * PIVOT.x, ty: Py - s * PIVOT.y, phi: -90 * u, tz: u * s * PH / 2 };
   }
   function render() {
-    const c = current = camAt(C.p);
+    const c = camAt(G.g);
     scene.style.transform =
       `translate3d(${c.tx}px,${c.ty}px,${c.tz}px) scale3d(${c.s},${c.s},${c.s}) ` +
       `translate3d(${PIVOT.x}px,${PIVOT.y}px,${PIVOT.z}px) rotateX(${c.phi}deg) translate3d(${-PIVOT.x}px,${-PIVOT.y}px,${-PIVOT.z}px)`;
-    tag.style.transform = `translate3d(${c.tx + FLOOR_TOP.x * c.s}px,${c.ty + FLOOR_TOP.y * c.s - 6}px,0)`;
   }
-
-  function layoutBoxes() {
+  function layout() {
     const { vw, vh } = size(), r = planRect();
-    const box = { left: r.left + 'px', top: r.top + 'px', width: r.w + 'px', height: r.h + 'px' };
-    Object.assign(planBox.style, box); Object.assign(video.style, box);
+    Object.assign(video.style, { left: r.left + 'px', top: r.top + 'px', width: r.w + 'px', height: r.h + 'px' });
     V.k = Math.max(vw / VID.w, vh / VID.h) / r.s;
-    stage.style.perspective = Math.round(Math.max(vw, vh) * 1.2) + 'px';
+    stage.style.perspective = Math.round(Math.max(vw, vh) * 1.25) + 'px';
   }
-
-  function setStep(i) { steps.forEach((el, j) => el.classList.toggle('on', j === i)); }
-  function onLight(v) { document.body.classList.toggle('on-light', v); }
 
   /* ---------- state ---------- */
   let tl = null, phase = 'idle', heroShown = false, raf = 0, run = 0;
+  const hasG = () => !!window.gsap;
   function reset() {
     run++;
     cancelAnimationFrame(raf);
     if (tl) tl.kill();
-    heroShown = false; phase = 'intro'; C.p = 0;
-    if (window.gsap) {
-      gsap.killTweensOf([C, scene, lit, band, base, plane, lifts, backdrop, paper, tagIn, planBox, pins, planCap, introCopy, introR, heroR, shade, still, tour, replayBtn, introShade]);
-      gsap.set(lifts, { clearProps: 'transform,opacity' });
-      gsap.set([introCopy, tagIn, planCap], { y: 0 });
+    heroShown = false; phase = 'intro'; G.g = 0;
+    if (hasG()) {
+      gsap.killTweensOf([G, scene, sky, band, base, lit, plane, floors, paper, tour, shade, still, heroR, replayBtn]);
+      gsap.set(floors, { clearProps: 'transform,opacity' });
+      gsap.set(floors, { z: .5 });
     }
     scene.style.setProperty('--dim', 0);
     scene.style.visibility = 'visible';
+    [sky, band, base].forEach(el => el.style.opacity = 1);
     lit.style.opacity = 0; lit.style.clipPath = 'inset(0% 50% 0% 50%)';
-    band.style.opacity = 1; base.style.opacity = 1; plane.style.opacity = 0;
-    backdrop.style.opacity = 1; paper.style.opacity = 0; introShade.style.opacity = 1;
-    tagIn.style.opacity = 0; introCopy.style.opacity = 1; introR.forEach(el => { el.style.opacity = 0; });
-    planWrap.style.visibility = 'visible'; planBox.style.opacity = 0; pins.forEach(p => p.style.opacity = 0); planCap.style.opacity = 0;
+    plane.style.opacity = 0; paper.style.opacity = 0;
     tour.style.opacity = 0; video.pause(); video.style.transform = 'scale(1)';
     try { if (video.currentTime) video.currentTime = 0; } catch (e) {}
     still.style.opacity = 0; shade.style.opacity = 0; heroR.forEach(el => el.style.opacity = 0);
     replayBtn.style.opacity = 0; replayBtn.classList.remove('on');
-    skipBtn.hidden = false; progress.classList.remove('hide'); setStep(0); onLight(false);
+    skipBtn.hidden = false;
+    html.classList.add('intro'); body.classList.remove('on-light');
     html.classList.add('lock');
     render();
   }
@@ -528,50 +457,37 @@ footer nav a:hover{color:#fff}
 
   function build() {
     tl = gsap.timeline({ onUpdate: render });
-    tl.fromTo(introR, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', stagger: .13 }, .2)
-      .to(C, { p: 1, duration: 3.0, ease: 'sine.inOut' }, 0)
-      // 1. the chosen floor lights up
-      .to(scene, { '--dim': .62, duration: 1.4, ease: 'power2.inOut' }, 1.0)
-      .fromTo(lit, { opacity: 0, clipPath: 'inset(0% 50% 0% 50%)' }, { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power3.inOut' }, 1.2)
-      .fromTo(tagIn, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out' }, 2.0)
-      // 2. the camera moves closer
-      .to(introCopy, { opacity: 0, y: -18, duration: .7, ease: 'power2.in' }, 2.9)
-      .to(introShade, { opacity: 0, duration: 1.2, ease: 'power1.inOut' }, 3.0)
-      .to(tagIn, { opacity: 0, duration: .45, ease: 'power1.in' }, 3.4)
-      .to(C, { p: 2, duration: 1.9, ease: 'power2.inOut' }, 3.0)
-      // 3. the building opens: the floors above lift away, top first
-      .to(lifts, { y: i => -(420 + (2 - i) * 120), z: 160, rotationX: -14, opacity: 0, duration: 1.5, ease: 'power2.in', stagger: { each: .13, from: 'start' } }, 4.25)
-      // 4. the camera rises and looks down onto the floor
-      .to(C, { p: 3, duration: 2.5, ease: 'power2.inOut' }, 4.85)
-      .to(plane, { opacity: 1, duration: .6, ease: 'none' }, 4.85)
-      .to([band, lit], { opacity: 0, duration: .7, ease: 'power1.inOut' }, 4.95)
-      .to(scene, { '--dim': 0, duration: 1.2, ease: 'power1.inOut' }, 5.0)
-      .to(base, { opacity: 0, duration: 1.2, ease: 'power1.inOut' }, 5.75)
-      .to(paper, { opacity: 1, duration: 1.4, ease: 'power2.inOut' }, 5.85)
-      .call(() => { onLight(true); setStep(1); }, null, 6.3)
-      // hand the plan over to the flat copy that sits exactly over the video's first frame
-      .call(() => { planBox.style.opacity = 1; tour.style.opacity = 1; requestAnimationFrame(() => { scene.style.visibility = 'hidden'; }); }, null, 7.36)
-      .fromTo(pins, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', stagger: .09 }, 7.4)
-      .fromTo(planCap, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out' }, 7.4)
-      .to(pins, { opacity: 0, duration: .3, ease: 'power1.in', stagger: .03 }, 8.5)
-      .call(startVideo, null, 8.85);
+    tl
+      // the chosen floor lights up while the camera is still far
+      .to(scene, { '--dim': .6, duration: 1.3, ease: 'power2.inOut' }, .15)
+      .fromTo(lit, { opacity: 0, clipPath: 'inset(0% 50% 0% 50%)' }, { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power3.inOut' }, .3)
+      // approach, then rise above the open building — a single uninterrupted camera move
+      .to(G, { g: 1, duration: 5.6, ease: 'none' }, .6)
+      // the building opens: the floors above lift away, top first
+      .to(floors, { y: i => -(380 + (2 - i) * 110), z: 150, rotationX: -12, opacity: 0, duration: 1.25, ease: 'power2.in', stagger: .09 }, 2.55)
+      .to(plane, { opacity: 1, duration: .5, ease: 'none' }, 2.8)
+      .to([band, lit], { opacity: 0, duration: .7, ease: 'power1.inOut' }, 3.0)
+      .to(sky, { opacity: 0, duration: 1.1, ease: 'power1.inOut' }, 3.0)
+      .to(scene, { '--dim': 0, duration: 1.2, ease: 'power1.inOut' }, 3.1)
+      .to(paper, { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 3.25)
+      .to(base, { opacity: 0, duration: 1.1, ease: 'power1.inOut' }, 3.8)
+      .call(startVideo, null, 6.2);
   }
 
-  /* ---------- 5. down into the apartment ---------- */
+  /* ---------- down into the apartment ---------- */
   function startVideo() {
-    if (tl) tl.pause();
     phase = 'video';
     const id = run;
     let started = false;
     const live = () => phase === 'video' && id === run;
     const reveal = () => {
       if (started || !live()) return; started = true;
-      gsap.to(planBox, { opacity: 0, duration: .25, ease: 'none' });
-      gsap.to(planCap, { opacity: 0, duration: .8, delay: .6 });
-      setStep(2);
+      requestAnimationFrame(() => { if (live()) scene.style.visibility = 'hidden'; });
       tick();
     };
     try { if (video.currentTime > .01) video.currentTime = 0; } catch (e) {}
+    video.playbackRate = 1.15;
+    tour.style.opacity = 1;            // frame 0 of the video is the plan the camera just settled on
     video.addEventListener('playing', () => setTimeout(reveal, 60), { once: true });
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => reveal());
     let p;
@@ -582,10 +498,8 @@ footer nav a:hover{color:#fff}
   }
   function tick() {
     const t = video.currentTime;
-    const e = ease(clamp((t - .15) / 3.95));
-    video.style.transform = `scale(${1 + (V.k - 1) * e})`;
-    if (t > 3.75) onLight(false);
-    if (t > 8.55 && !heroShown) showHero();
+    video.style.transform = `scale(${1 + (V.k - 1) * ease(clamp((t - .15) / 3.95))})`;
+    if (t > 8.45 && !heroShown) showHero();
     if (!video.ended && phase === 'video') raf = requestAnimationFrame(tick);
   }
   video.addEventListener('ended', () => { if (phase === 'video') showHero(); });
@@ -594,9 +508,10 @@ footer nav a:hover{color:#fff}
     if (heroShown) return; heroShown = true;
     phase = 'done';
     video.style.transform = `scale(${V.k})`;
-    onLight(false); skipBtn.hidden = true; progress.classList.add('hide');
+    skipBtn.hidden = true;
+    html.classList.remove('intro');
     html.classList.remove('lock');
-    if (window.gsap && !instant) {
+    if (hasG() && !instant) {
       gsap.to(shade, { opacity: 1, duration: 1.6, ease: 'power2.out' });
       gsap.fromTo(heroR, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 1.3, ease: 'power3.out', stagger: .14, delay: .25 });
       gsap.to(replayBtn, { opacity: 1, duration: .8, delay: 1.2, onStart: () => replayBtn.classList.add('on') });
@@ -612,16 +527,15 @@ footer nav a:hover{color:#fff}
     cancelAnimationFrame(raf);
     video.pause();
     phase = 'done';
-    scene.style.visibility = 'hidden'; planWrap.style.visibility = 'hidden'; tagIn.style.opacity = 0;
-    introCopy.style.opacity = 0; planCap.style.opacity = 0; introShade.style.opacity = 0;
-    if (window.gsap && soft !== 'instant') gsap.to(still, { opacity: 1, duration: .7, ease: 'power2.out' });
+    scene.style.visibility = 'hidden';
+    if (hasG() && soft !== 'instant') gsap.to(still, { opacity: 1, duration: .7, ease: 'power2.out' });
     else still.style.opacity = 1;
-    showHero(soft === 'instant');
+    showHero(soft === 'instant' || !hasG());
   }
 
   function play() {
     reset();
-    if (!window.gsap || reduce) { finish('instant'); return; }
+    if (!hasG() || reduce) { finish('instant'); return; }
     primeVideo();
     build();
   }
@@ -631,9 +545,8 @@ footer nav a:hover{color:#fff}
   replayBtn.addEventListener('click', replay);
   $('#replay2').addEventListener('click', replay);
   addEventListener('keydown', e => { if (e.key === 'Escape' && phase !== 'done') finish(); });
-
-  addEventListener('resize', () => { layoutBoxes(); render(); if (phase === 'done') video.style.transform = `scale(${V.k})`; });
-  new IntersectionObserver(([en]) => document.body.classList.toggle('scrolled', en.intersectionRatio < .12),
+  addEventListener('resize', () => { layout(); render(); if (phase === 'done') video.style.transform = `scale(${V.k})`; });
+  new IntersectionObserver(([en]) => body.classList.toggle('scrolled', en.intersectionRatio < .12),
     { threshold: [0, .12, .2] }).observe(stage);
 
   $('#form').addEventListener('submit', e => {
@@ -641,8 +554,21 @@ footer nav a:hover{color:#fff}
     $('#formNote').textContent = 'Anteprima del sito: il modulo verrà collegato all\'agenzia nella versione online.';
   });
 
-  layoutBoxes(); reset();
-  const ready = [$('.slice img'), lit, plane.querySelector('img')].map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve());
-  Promise.race([Promise.all(ready), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(play, 250));
+  // first paint: the full street, straight away
+  layout(); reset();
+
+  const gsapReady = new Promise(res => {
+    if (window.gsap) return res();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+    s.onload = s.onerror = () => res();
+    document.head.appendChild(s);
+  });
+  const imgs = $$('#scene img').filter(i => i !== pre);
+  const decoded = Promise.all(imgs.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
+  Promise.all([gsapReady, Promise.race([decoded, new Promise(r => setTimeout(r, 5000))])]).then(() => {
+    pre.style.visibility = 'hidden';
+    setTimeout(play, 350);
+  });
 })();
 </script>
